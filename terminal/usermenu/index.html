@@ -28,7 +28,7 @@
         <div style="text-align:center">
 
 
-            <button class="btn" onclick="if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ Action: 'CancelSession' }); } else { window.location.href = '../start/'; }">Отменить сеанс</button>
+            <button class="btn" onclick="if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ Action: 'CancelSession' }); } else { window.location.href = '../complete/'; }">Отменить сеанс</button>
             <br />
             <br />
             <button class="btn" onclick="if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ Action: 'SignOut' }); } window.location.href = '../login/';">Выйти</button>

@@ -8,6 +8,51 @@
     <link href="../../fonts/icons/css/fontello.css" rel="stylesheet" />
     <link href="../../css/start.css" rel="stylesheet" />
     <title>Сеанс завершён</title>
+    <script>
+    (function () {
+        // Перезагрузка страницы (F5) — показываем чистый экран входа.
+        var isRefresh = false;
+        try {
+            var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+            isRefresh = nav ? (nav.type === 'reload') : (performance.navigation && performance.navigation.type === 1);
+        } catch (e) { }
+
+        // Очищаем только данные этого сайта (localStorage других проектов на github.io не трогаем).
+        try {
+            for (var i = sessionStorage.length - 1; i >= 0; i--) {
+                sessionStorage.removeItem(sessionStorage.key(i));
+            }
+            for (var j = localStorage.length - 1; j >= 0; j--) {
+                var lk = localStorage.key(j);
+                if (/^mfc/i.test(lk)) { localStorage.removeItem(lk); }
+            }
+            var cookies = document.cookie ? document.cookie.split(';') : [];
+            for (var c = 0; c < cookies.length; c++) {
+                var name = cookies[c].split('=')[0].trim();
+                if (!name) { continue; }
+                var paths = ['/MFC/', '/MFC', '/'];
+                for (var p = 0; p < paths.length; p++) {
+                    document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=' + paths[p];
+                }
+            }
+        } catch (e) { }
+
+        if (isRefresh) {
+            window.location.replace('../login/');
+            return;
+        }
+
+        window.mfcFinish = function (event) {
+            if (event && event.preventDefault) { event.preventDefault(); }
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage({ Action: 'EndSession' });
+            } else {
+                window.location.href = '../login/';
+            }
+            return false;
+        };
+    })();
+    </script>
 </head>
 <body style="height:100%">
     <div class="page-container">
@@ -16,9 +61,10 @@
                 <div class="centered">
                     <div class="image" style="font-size:72px; line-height:1.1;">✓</div>
                     <h1 style="margin:24px 0 8px;">Сеанс завершён</h1>
-                    <p style="margin:0 0 24px;">Спасибо за обращение.</p>
+                    <p style="margin:0 0 8px;">Спасибо за обращение.</p>
+                    <p style="margin:0 0 24px; color:#7b8794; font-size:14px;">Данные сеанса очищены. При обновлении страницы откроется экран входа.</p>
                     <div class="button">
-                        <button class="btn" onclick="if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ Action: 'CancelSession' }); } else { window.location.href = '../start/'; }"><span class="icon-doc-text"></span>Начать заново</button>
+                        <button class="btn" type="button" onclick="return window.mfcFinish(event)"><span class="icon-doc-text"></span>Начать заново</button>
                     </div>
                 </div>
             </div>
