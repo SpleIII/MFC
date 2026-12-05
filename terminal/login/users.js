@@ -3,7 +3,8 @@
 // Пароли хранятся открытым текстом — это локальная заглушка, а не защищённая авторизация.
 window.MFC_USERS = [
   { login: "admin",    password: "admin",    id: 1, role: 3, name: "Администратор" },
-  { login: "operator", password: "operator", id: 2, role: 3, name: "Оператор" }
+  { login: "operator", password: "operator", id: 2, role: 3, name: "Оператор" },
+  { login: "1", password: "1", id: 3, role: 3, name: "Оператор" }
 ];
 
 // true — пускать с любым логином и паролем (данные из списка выше не проверяются).
