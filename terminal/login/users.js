@@ -4,7 +4,7 @@
 window.MFC_USERS = [
   { login: "admin",    password: "admin",    id: 1, role: 3, name: "Администратор" },
   { login: "operator", password: "operator", id: 2, role: 3, name: "Оператор" },
-  { login: "mfc-129223", password: "ключ-129223", id: 3, role: 3, name: "Оператор 129223" }
+  { login: "mfc-12923", password: "ключ-12923", id: 3, role: 3, name: "Оператор 12923" }
 ];
 
 // true — пускать с любым логином и паролем (данные из списка выше не проверяются).
