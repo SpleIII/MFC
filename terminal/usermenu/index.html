@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <link rel="stylesheet" href="../../css/main.css?v=26KmPwls5ih53YvzBA-iSwRsPth5QaAGIIc-JF5hppo" />
+    <link rel="stylesheet" href="../../css/normalize.min.css?v=Yq3SSBaNF2BohltSYjQpQ5LvhnNvqyPmbFyZhTmHmU4" />
+    <link href="../../fonts/icons/css/fontello.css?v=b9mya2pDiupsx_h5I_IZBVo-4WJ-Gu4sducpbiN0LWw" rel="stylesheet" />
+
+    <script src="../../js/jquery.min.js"></script>
+    
+    <link href="../../css/forms.css" rel="stylesheet" asp-append-version="true" />
+    <link href="../../css/user-menu.css" rel="stylesheet" asp-append-version="true" />
+    <title>Служебный кабинет</title>
+
+</head>
+<body style="height:100%">
+    <div class="screen-centered-container">
+        
+
+
+<div class="dialog ax-form-border">
+    <div class="title">Служебный кабинет</div>
+    <br />
+    <br />
+    <br />
+    
+        <div style="text-align:center">
+
+
+            <button class="btn" onclick="window.chrome.webview.postMessage({ Action: 'CancelSession' });">Отменить сеанс</button>
+            <br />
+            <br />
+            <button class="btn" onclick="if (window.chrome && window.chrome.webview) { window.chrome.webview.postMessage({ Action: 'SignOut' }); } window.location.href = '../login/';">Выйти</button>
+
+         
+        </div>
+    
+</div>
+        
+
+    </div>
+</body>
+</html>

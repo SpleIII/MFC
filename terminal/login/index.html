@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <link rel="stylesheet" href="../../css/main.css" />
+    <link rel="stylesheet" href="../../css/normalize.min.css" />
+    <link href="../../fonts/icons/css/fontello.css" rel="stylesheet" />
+    <link href="../../css/login.css" rel="stylesheet" />
+    <link href="../../css/forms.css" rel="stylesheet" />
+    <title>Авторизация</title>
+</head>
+<body style="height:100%">
+    <div class="screen-centered-container">
+        <div class="login-dialog ax-form-border">
+            <form method="post" class="ax-form" id="login-form" autocomplete="off">
+                <div class="title">Вход</div>
+                <div class="label">Логин:</div>
+                <input class="text-box" type="text" required id="Login" name="Login" value="" />
+                <br />
+                <br />
+                <div class="label">Пароль:</div>
+                <input class="text-box" type="password" required id="Password" name="Password" />
+                <br />
+                <br />
+                <button type="submit">Войти</button>
+                <div id="login-error" style="display:none; margin-top:12px; color:#c0392b; text-align:center;"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="users.js"></script>
+    <script>
+        (function () {
+            var form = document.getElementById('login-form');
+            var errorBox = document.getElementById('login-error');
+
+            function showError(text) {
+                errorBox.textContent = text;
+                errorBox.style.display = 'block';
+            }
+
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
+                errorBox.style.display = 'none';
+
+                var login = document.getElementById('Login').value.trim();
+                var password = document.getElementById('Password').value;
+                var users = window.MFC_USERS || [];
+                var allowAny = window.MFC_ALLOW_ANY === true;
+                var user = null;
+
+                for (var i = 0; i < users.length; i++) {
+                    if (String(users[i].login).toLowerCase() === login.toLowerCase() && String(users[i].password) === password) {
+                        user = users[i];
+                        break;
+                    }
+                }
+
+                if (!allowAny && !user) {
+                    showError('Неверный логин или пароль');
+                    return;
+                }
+
+                var data = user
+                    ? { Id: Number(user.id), Role: Number(user.role), Login: String(user.login), Name: String(user.name) }
+                    : { Id: 1, Role: 3, Login: login, Name: login };
+
+                if (window.chrome && window.chrome.webview && window.chrome.webview.postMessage) {
+                    window.chrome.webview.postMessage({ Action: 'Authorized', Data: data });
+                } else {
+                    // Обычный браузер: просто показываем список порталов.
+                    window.location.href = '../services/';
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
