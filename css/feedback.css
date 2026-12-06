@@ -1,0 +1,143 @@
+.feedback
+{
+    max-width: 620px;
+    margin: 0 auto 24px;
+    padding: 24px 28px;
+    background: #ffffff;
+    border: 1px solid #e3e7ec;
+    border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(30, 45, 70, 0.08);
+    text-align: left;
+}
+
+.feedback h2
+{
+    margin: 0 0 18px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.feedback-field
+{
+    margin-bottom: 20px;
+}
+
+.feedback-label
+{
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #2c3542;
+}
+
+.feedback-services
+{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.feedback-services label
+{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid #e3e7ec;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+
+.feedback-services label:hover
+{
+    background: #f4f7fb;
+    border-color: #cdd6e1;
+}
+
+.feedback-services input[type="checkbox"]
+{
+    width: 18px;
+    height: 18px;
+    accent-color: #DF4F2F;
+}
+
+.feedback-other
+{
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e3e7ec;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.feedback-other:focus
+{
+    border-color: #DF4F2F;
+    box-shadow: 0 0 0 3px rgba(223, 79, 47, .12);
+}
+
+.stars
+{
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+}
+
+.stars button
+{
+    background: none;
+    border: 0;
+    padding: 0 2px;
+    font-size: 40px;
+    line-height: 1;
+    color: #d4d9e0;
+    cursor: pointer;
+    transition: color .12s ease, transform .12s ease;
+}
+
+.stars button:hover,
+.stars button.active
+{
+    color: #f2b01e;
+}
+
+.stars button:hover
+{
+    transform: scale(1.08);
+}
+
+.stars button:disabled
+{
+    cursor: default;
+    transform: none;
+}
+
+.muted
+{
+    color: #7a8696;
+    font-size: 14px;
+}
+
+.feedback .btn
+{
+    display: block;
+    margin: 8px auto 0;
+    height: 52px;
+    min-width: 220px;
+    font-size: 18px;
+}
+
+.thanks
+{
+    margin-top: 16px;
+    padding: 12px 16px;
+    text-align: center;
+    color: #1e7d3c;
+    background: #e8f6ec;
+    border-radius: 8px;
+    font-weight: 600;
+}

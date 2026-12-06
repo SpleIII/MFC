@@ -464,5 +464,47 @@
             </div>
         </div>
         </div>
+
+    <script>
+    // Запоминаем, какие услуги открывались в этом сеансе, для формы отзыва
+    // на странице завершения сеанса. Работает в рамках origin сайта.
+    (function () {
+        var KEY = 'mfc_used_services';
+
+        function read() {
+            try {
+                var v = JSON.parse(localStorage.getItem(KEY) || '[]');
+                return Array.isArray(v) ? v : [];
+            } catch (e) { return []; }
+        }
+
+        function add(name) {
+            if (!name) { return; }
+            var list = read();
+            if (list.indexOf(name) === -1) {
+                list.push(name);
+                try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { }
+            }
+        }
+
+        document.addEventListener('click', function (ev) {
+            var link = ev.target && ev.target.closest ? ev.target.closest('a') : null;
+            if (!link || !link.closest('.services-container')) { return; }
+            var name = '';
+            var title = link.querySelector('.title');
+            if (title) {
+                name = (title.textContent || '').trim();
+            }
+            if (!name) {
+                var img = link.querySelector('img');
+                name = img ? (img.getAttribute('alt') || '').trim() : '';
+            }
+            if (!name) {
+                try { name = new URL(link.href, location.href).host; } catch (e) { }
+            }
+            add(name);
+        }, true);
+    })();
+    </script>
 </body>
 </html>

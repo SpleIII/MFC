@@ -8,6 +8,7 @@
     <link href="../../fonts/icons/css/fontello.css" rel="stylesheet" />
     <link href="../../css/start.css" rel="stylesheet" />
     <title>Сеанс завершён</title>
+    <link rel="stylesheet" href="../../css/feedback.css" />
     <script>
     (function () {
         // Перезагрузка страницы (F5) — показываем чистый экран входа.
@@ -17,14 +18,22 @@
             isRefresh = nav ? (nav.type === 'reload') : (performance.navigation && performance.navigation.type === 1);
         } catch (e) { }
 
-        // Очищаем только данные этого сайта (localStorage других проектов на github.io не трогаем).
+        // Запоминаем услуги, открытые в этой сессии, до очистки данных.
+        window.MFC_USED_SERVICES = [];
+        try {
+            var raw = localStorage.getItem('mfc_used_services');
+            var parsed = raw ? JSON.parse(raw) : [];
+            if (Array.isArray(parsed)) { window.MFC_USED_SERVICES = parsed; }
+        } catch (e) { }
+
+        // Очищаем данные сеанса. Отзывы (mfc_feedback) не удаляем.
         try {
             for (var i = sessionStorage.length - 1; i >= 0; i--) {
                 sessionStorage.removeItem(sessionStorage.key(i));
             }
             for (var j = localStorage.length - 1; j >= 0; j--) {
                 var lk = localStorage.key(j);
-                if (/^mfc/i.test(lk)) { localStorage.removeItem(lk); }
+                if (/^mfc_(used_services|session|end)/i.test(lk)) { localStorage.removeItem(lk); }
             }
             var cookies = document.cookie ? document.cookie.split(';') : [];
             for (var c = 0; c < cookies.length; c++) {
@@ -61,8 +70,35 @@
                 <div class="centered">
                     <div class="image" style="font-size:72px; line-height:1.1;">✓</div>
                     <h1 style="margin:24px 0 8px;">Сеанс завершён</h1>
-                    <p style="margin:0 0 8px;">Спасибо за обращение.</p>
-                    <p style="margin:0 0 24px; color:#7b8794; font-size:14px;">Данные сеанса очищены. При обновлении страницы откроется экран входа.</p>
+                    <p style="margin:0 0 20px;">Спасибо за обращение.</p>
+
+                    <div class="feedback" id="feedback-block">
+                        <h2>Оцените обслуживание</h2>
+
+                        <div class="feedback-field">
+                            <div class="feedback-label">Какие услуги вам оказывали?</div>
+                            <div class="feedback-services" id="feedback-services"></div>
+                            <input class="feedback-other" id="feedback-other" type="text" maxlength="200"
+                                   placeholder="Другое — напишите название услуги" />
+                        </div>
+
+                        <div class="feedback-field">
+                            <div class="feedback-label">Оцените опыт общения с консультантом:</div>
+                            <div class="stars" id="feedback-stars" role="radiogroup" aria-label="Оценка консультанта">
+                                <button type="button" data-value="1" aria-label="1 из 5">★</button>
+                                <button type="button" data-value="2" aria-label="2 из 5">★</button>
+                                <button type="button" data-value="3" aria-label="3 из 5">★</button>
+                                <button type="button" data-value="4" aria-label="4 из 5">★</button>
+                                <button type="button" data-value="5" aria-label="5 из 5">★</button>
+                            </div>
+                            <div class="muted" id="feedback-rating-text" style="text-align:center">Выберите оценку</div>
+                        </div>
+
+                        <button class="btn" id="feedback-send" type="button">Отправить отзыв</button>
+                        <div class="thanks" id="feedback-thanks" style="display:none">Спасибо! Отзыв сохранён.</div>
+                    </div>
+
+                    <p class="muted" style="margin:20px 0 16px;">Данные сеанса очищены. При обновлении страницы откроется экран входа.</p>
                     <div class="button">
                         <button class="btn" type="button" onclick="return window.mfcFinish(event)"><span class="icon-doc-text"></span>Начать заново</button>
                     </div>
@@ -70,5 +106,82 @@
             </div>
         </div>
     </div>
+
+    <script>
+    (function () {
+        var used = window.MFC_USED_SERVICES || [];
+        var servicesBox = document.getElementById('feedback-services');
+        var other = document.getElementById('feedback-other');
+        var stars = document.getElementById('feedback-stars');
+        var ratingText = document.getElementById('feedback-rating-text');
+        var send = document.getElementById('feedback-send');
+        var thanks = document.getElementById('feedback-thanks');
+        var rating = 0;
+
+        if (used.length) {
+            used.forEach(function (name) {
+                var label = document.createElement('label');
+                var cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.value = name;
+                cb.checked = true;
+                label.appendChild(cb);
+                label.appendChild(document.createTextNode(' ' + name));
+                servicesBox.appendChild(label);
+            });
+        } else {
+            var hint = document.createElement('div');
+            hint.className = 'muted';
+            hint.textContent = 'Если услуга не указана, напишите её в поле «Другое».';
+            servicesBox.appendChild(hint);
+        }
+
+        stars.querySelectorAll('button').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                rating = parseInt(btn.getAttribute('data-value'), 10);
+                stars.querySelectorAll('button').forEach(function (b) {
+                    b.classList.toggle('active', parseInt(b.getAttribute('data-value'), 10) <= rating);
+                });
+                ratingText.textContent = rating + ' из 5';
+                ratingText.style.color = '';
+            });
+        });
+
+        send.addEventListener('click', function () {
+            var selected = [];
+            servicesBox.querySelectorAll('input[type=checkbox]:checked').forEach(function (cb) {
+                selected.push(cb.value);
+            });
+            var otherText = other.value.trim();
+            if (otherText) { selected.push(otherText); }
+
+            if (!selected.length) {
+                ratingText.textContent = 'Укажите услугу или напишите её в поле «Другое»';
+                ratingText.style.color = '#c0392b';
+                other.focus();
+                return;
+            }
+            if (!rating) {
+                ratingText.textContent = 'Поставьте оценку от 1 до 5';
+                ratingText.style.color = '#c0392b';
+                return;
+            }
+
+            try {
+                var key = 'mfc_feedback';
+                var log = JSON.parse(localStorage.getItem(key) || '[]');
+                if (!Array.isArray(log)) { log = []; }
+                log.push({ date: new Date().toISOString(), services: selected, rating: rating });
+                localStorage.setItem(key, JSON.stringify(log));
+            } catch (e) { }
+
+            send.disabled = true;
+            other.disabled = true;
+            servicesBox.querySelectorAll('input').forEach(function (cb) { cb.disabled = true; });
+            stars.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+            thanks.style.display = 'block';
+        });
+    })();
+    </script>
 </body>
 </html>
